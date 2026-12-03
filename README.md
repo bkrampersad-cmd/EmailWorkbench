@@ -4,7 +4,6 @@
 
 > *Direct, powerful control over your Microsoft Outlook inbox — no cloud accounts, no Azure registrations, no subscriptions. Just a clean Windows app that talks straight to Outlook and gets things done.*
 
-📥 **Download:** Grab the latest installer from the **[Releases](../../releases)** panel on the right.
 ---
 
 ## ✨ Features at a Glance
@@ -86,14 +85,14 @@ Scans **Sent Items** for messages with no reply after a configurable number of d
 > Best-effort matching — unusual threading across mail clients can occasionally produce a false positive.
 
 ### Bulk Archive
-Move or delete many emails at once. Configure an account, source folder, destination folder, age threshold (days), and whether to include unread mail. A count preview appears before any action is taken.
+Move or delete many emails at once. Configure an account, source folder, destination folder, and whether to include unread mail. The date filter works either way: an age threshold ("older than N days", the original behavior) or a specific **date range** (From/To, pick a date or type `YYYY-MM-DD`) — useful for archiving a defined stretch of time instead of just "everything old." A count preview appears before any action is taken.
 
 ### Account Archive
-Moves old items out of an **entire account** into a separate `.pst` archive file — frees up mailbox space, similar to Outlook's built-in Archive. Unlike Bulk Archive (one folder, email only), this covers any combination of Email, Calendar, Contacts, and Notes in a single pass, with one age threshold. Choose to create a new archive file or keep adding to an existing one. Mail matches on either received or sent date, so folders filled with filed *sent* mail are archived correctly too, and any folder the scan couldn't read is called out by name instead of silently vanishing from the results.
+Moves old items out of an **entire account** into a separate `.pst` archive file — frees up mailbox space, similar to Outlook's built-in Archive. Unlike Bulk Archive (one folder, email only), this covers any combination of Email, Calendar, Contacts, and Notes in a single pass, with one shared date filter for everything checked — either an age threshold ("older than N days") or a **date range** (From/To). Choose to create a new archive file or keep adding to an existing one. Mail matches on either received or sent date, so folders filled with filed *sent* mail are archived correctly too, and any folder the scan couldn't read is called out by name instead of silently vanishing from the results.
 
 Two ways to run it:
-- **🔎 Scan** — the normal flow. Shows a per-type count preview, then opens a confirmation window; nothing is moved until you confirm there. Active recurring calendar series are always skipped, even if old.
-- **🗄 Archive Now** — skips the preview and confirmation window entirely and moves every matching item immediately. Use it once you trust the account/type/age settings above; there's no review step to catch a mistake.
+- **🔎 Scan** — the normal flow. Shows a per-type count preview, then opens a confirmation window; nothing is moved until you confirm there. Active recurring calendar series are always skipped, regardless of which date-filter mode is selected.
+- **🗄 Archive Now** — skips the preview and confirmation window entirely and moves every matching item immediately. Use it once you trust the account/type/date settings above; there's no review step to catch a mistake.
 
 ### Attachment Router
 Watches up to **10 Outlook folders at once** and routes every attachment each one receives into a subject-named folder on a network drive (a mapped drive letter or a UNC path), then moves the email itself into a Processed folder. A later reply or forward on the same email adds its attachments into that same network folder instead of creating a new one.
@@ -344,14 +343,15 @@ Two machine-level checks that commonly explain Outlook trouble which has nothing
 
 ## 🟢 Outlook Connection Status
 
-*New in v2.1.* A small dot and status label sit at the very bottom of the sidebar, below Settings, About, and Diagnostics, showing whether the app is currently talking to Outlook:
+*New in v2.1; gained a third "connecting" state in v3.1.* A small dot and status label sit at the very bottom of the sidebar, below Settings, About, and Diagnostics, showing whether the app is currently talking to Outlook:
 
 | Indicator | Meaning |
 |-----------|---------|
-| 🟢 "Connected to Outlook" | Outlook is running and reachable; every tool is available. |
+| 🟠 "Connecting to Outlook…" | Outlook itself is running, but the app is still doing its first full scan of your accounts and folders (the same "please wait" step the Welcome page shows right after launch) — tools aren't fully ready yet. |
+| 🟢 "Connected to Outlook" | Outlook is running and reachable, and the app's own account/folder scan has finished; every tool is available. |
 | 🔴 "Outlook not running" | Outlook isn't currently running, or has closed — features that need Outlook won't work until it's open again. |
 
-The app checks automatically every few seconds — no restart needed either way. If Outlook isn't running at startup, or closes while the app is open, the dot turns red, a note is written to the Log tab, and (if Outlook closes mid-session) a Windows notification lets you know. As soon as Outlook is running again, the dot turns green on its own and the app auto-refreshes its accounts and folders.
+The app checks automatically every few seconds — no restart needed either way. If Outlook isn't running at startup, or closes while the app is open, the dot turns red, a note is written to the Log tab, and (if Outlook closes mid-session) a Windows notification lets you know. The amber "Connecting…" state only ever appears during that very first scan right after launch — once the app has connected successfully once, a later reconnect (Outlook closing and reopening while the app stays running) goes straight back to green and refreshes your accounts/folders silently in the background, with no interruption.
 
 ---
 
@@ -426,8 +426,11 @@ The account name must match exactly what Outlook shows for that store. Re-open t
 **The dot below About is red**
 The app can't currently reach Outlook — usually because Outlook isn't open, or just closed. Open (or reopen) Outlook and wait a few seconds; the dot turns green and the app reconnects automatically, with no restart needed.
 
+**The dot stays amber ("Connecting to Outlook…") for more than a few seconds**
+This is normal right after launch on a large mailbox — it means Outlook itself is responding, but the app's first full account/folder scan hasn't finished yet, same as the Welcome page's "please wait" message. It should flip to green within a few seconds to a couple of minutes depending on how many accounts/folders you have. If it never finishes, check the Log tab for a scan error.
+
 **The dot is green, but one account's folders won't populate**
-That green light only confirms Outlook itself is running — it doesn't check any individual account. Open Diagnostics (bottom of the sidebar) and click Run Diagnostic; it will identify the broken account, explain the likely cause (usually a corrupted `.ost` or a stuck sync), and point you at the exact file and fix. You can also mount a backup `.pst` from there to keep working meanwhile.
+Green confirms Outlook is running *and* the app's own account/folder scan completed — but that scan can still silently skip one broken account rather than fail outright. Open Diagnostics (bottom of the sidebar) and click Run Diagnostic; it will identify the broken account, explain the likely cause (usually a corrupted `.ost` or a stuck sync), and point you at the exact file and fix. You can also mount a backup `.pst` from there to keep working meanwhile.
 
 **Python 3.14 compatibility**
 Python 3.12 is the most stable build target. Very new Python releases may have package compatibility gaps.
@@ -447,7 +450,7 @@ Use the **About** tab in the app to send a suggestion, or email:
 | Version | Highlights |
 |---------|------------|
 | **3.0** | Renamed the app from Beeran's Outlook Tools to **Email Workbench**, with a new logo/icon and a refreshed, lighter-blue content-pane look · added a new **Attachment Router** feature to Inbox — watches an Outlook folder, routes attachments into subject-named folders on a network drive (matching by ConversationID, falling back to normalized subject), moves processed email into a Processed sub-folder, and optionally combines every attachment for a subject into one growing Master PDF with real Word/Excel/PowerPoint previews · added `installer.iss` / `build_installer.bat` — a per-user Inno Setup installer with its version pulled automatically from `monitor.py`, so the app and the installer never drift out of sync |
-| **3.0** *(cont'd, still testing)* | Attachment Router now watches **up to 10 folders at once** (was 1), each with its own **Pick Folder…** button to choose an existing Outlook folder as the Processed destination instead of only typing a name, its own explanation of the Pick Folder.../auto-create choice right under the field, and its own **Combine into Master PDF** toggle (was one checkbox shared by every folder) · Monitor's folder limit raised from 4 to **10** · the "connecting to Outlook" status message on the Welcome page is now red so it stands out, matching the already-red error state (green is still used once it finishes connecting) |
+| **3.1** *(in testing)* | Attachment Router now watches **up to 10 folders at once** (was 1), each with its own **Pick Folder…** button to choose an existing Outlook folder as the Processed destination instead of only typing a name, its own explanation of the Pick Folder.../auto-create choice right under the field, and its own **Combine into Master PDF** toggle (was one checkbox shared by every folder) · Monitor's folder limit raised from 4 to **10** · the "connecting to Outlook" status message on the Welcome page is now red so it stands out, matching the already-red error state (green is still used once it finishes connecting) · Bulk Archive and Account Archive both gained a **date-range filter option** (From/To dates, with the same calendar picker Calendar Backup already used) alongside the existing "older than N days" age threshold — pick whichever mode fits, per feature, each run · fixed a window-sizing bug found on a clean install at Windows display scaling above 100% (reported on a 1920×1200 laptop at 125%): on first launch, the main window's on-screen size was staying pinned at a flat pixel footprint regardless of display scaling, while the labels/fields/buttons inside it were (correctly) rendering larger to match the display — leaving noticeably less room than the content needed, so text and fields got cut off on the busier pages (Account Archive, Attachment Router, Search, Bulk Email, Contacts, and others). The window now sizes itself in proportion to the display's scaling on first launch, same as everything drawn inside it, while still capping itself to the real screen size so it can never ask for a window bigger than the monitor itself; a window you've already resized still reopens at exactly that size, unaffected · the Outlook connection indicator in the lower-left of the sidebar now has a third, amber "Connecting to Outlook…" state for the first few seconds after launch, instead of jumping straight to a green "Connected" the moment Outlook itself responds — green now means the app's own account/folder scan has actually finished too, matching what the Welcome page's own "please wait" message was already saying |
 | **2.6** | Fixed Folder Statistics' description text not wrapping to a second line · moved Folder Statistics from the Utilities group to Cleanup Email, next to Email Size, since both analyze mailbox/folder size · fixed a pre-existing bug (found in a pre-build code review) where the on-screen Log tab silently stopped receiving new entries a few seconds after every launch |
 | **2.5** | Fixed a startup visual glitch where pre-built pages/sub-tabs briefly flashed on top of the Welcome screen right after opening the app · Folder Statistics gained an "All Folders (Entire Account)" option that scans every folder at once and reports each one's size plus a combined total · Account Archive's "entire account" mode no longer silently skips subfolders filled with filed sent mail (it now matches on received *or* sent date) and now lists any folder it couldn't scan instead of hiding it · added a new "🗄 Archive Now" button alongside the existing Scan/review flow, for archiving immediately with no preview step |
 | **2.4** | Single-instance protection — a second launch brings the already-running copy to the front instead of opening a confusing duplicate · new `--quit-for-update` command line flag lets an update process reliably close a running copy, even one minimized in the tray with automation active, before replacing this app's files · new "Run at Windows startup, minimized to the tray" Settings checkbox (off by default) so Inbox Monitor and scheduled automation come back on their own after an unattended reboot (e.g. a Windows Update) instead of staying stranded |
