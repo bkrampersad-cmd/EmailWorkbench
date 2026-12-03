@@ -4,6 +4,7 @@
 
 > *Direct, powerful control over your Microsoft Outlook inbox — no cloud accounts, no Azure registrations, no subscriptions. Just a clean Windows app that talks straight to Outlook and gets things done.*
 
+📥 **Download:** Grab the latest installer from the **[Releases](../../releases)** panel on the right.
 ---
 
 ## ✨ Features at a Glance
